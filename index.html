@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="max-w-5xl mx-auto p-4">
+
+        <h1 class="text-2xl font-bold mb-6">Job Application Tracker</h1>
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-lg shadow">
+                <p class="text-sm text-gray-500">Total</p>
+                <h2 id="totalJobs" class="text-2xl font-bold">8</h2>
+            </div>
+
+            <div class="bg-white p-4 rounded-lg shadow">
+                <p class="text-sm text-gray-500">Interview</p>
+                <h2 id="interviewJobs" class="text-2xl font-bold text-green-600">0</h2>
+            </div>
+
+            <div class="bg-white p-4 rounded-lg shadow">
+                <p class="text-sm text-gray-500">Rejected</p>
+                <h2 id="rejectedJobs" class="text-2xl font-bold text-red-500">0</h2>
+            </div>
+        </div>
+
+
+        <div class="bg-white p-4 rounded-lg shadow">
+
+
+            <div class="flex justify-between mb-4">
+                <h2 class="text-xl font-semibold">Available Jobs</h2>
+                <span id="jobsCount" class="text-sm text-gray-500">8 jobs</span>
+            </div>
+
+
+            <div class="flex gap-2 mb-6">
+                <button class="tabBtn bg-blue-600 text-white px-4 py-2 rounded" data-tab="all">All</button>
+                <button class="tabBtn bg-gray-200 px-4 py-2 rounded" data-tab="interview">Interview</button>
+                <button class="tabBtn bg-gray-200 px-4 py-2 rounded" data-tab="rejected">Rejected</button>
+            </div>
+
+
+            <div id="jobsContainer" class="space-y-4"></div>
+
+
+            <div id="emptyMessage" class="hidden text-center py-10">
+                <img src="./jobs.png" alt="" class="w-20 h-20 mx-auto mb-4 opacity-80">
+                <p class="font-semibold">No jobs available</p>
+                <p class="text-sm text-gray-500">Please check other tabs</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let jobs = [{
+            id: 1,
+            companyName: "Mobile First Corp",
+            position: "React Native Developer",
+            location: "Remote",
+            type: "Full Time",
+            salary: "$95,000",
+            description: "Build cross-platform mobile apps.",
+            status: "all"
+        }, {
+            id: 2,
+            companyName: "WebFlow Agency",
+            position: "Web Designer",
+            location: "Los Angeles",
+            type: "Contract",
+            salary: "$70,000",
+            description: "Design responsive websites.",
+            status: "all"
+        }, {
+            id: 3,
+            companyName: "DataViz Solutions",
+            position: "Data Specialist",
+            location: "New York",
+            type: "Full Time",
+            salary: "$110,000",
+            description: "Create data dashboards.",
+            status: "all"
+        }, {
+            id: 4,
+            companyName: "CloudNet Inc",
+            position: "Backend Engineer",
+            location: "Seattle",
+            type: "Full Time",
+            salary: "$120,000",
+            description: "Build scalable APIs.",
+            status: "all"
+        }, {
+            id: 5,
+            companyName: "Innovate Labs",
+            position: "UI Designer",
+            location: "Austin",
+            type: "Hybrid",
+            salary: "$85,000",
+            description: "Design clean interfaces.",
+            status: "all"
+        }, {
+            id: 6,
+            companyName: "MegaCorp Solutions",
+            position: "Frontend Developer",
+            location: "Remote",
+            type: "Full Time",
+            salary: "$100,000",
+            description: "Build modern UI.",
+            status: "all"
+        }, {
+            id: 7,
+            companyName: "StartupXYZ",
+            position: "Full Stack Engineer",
+            location: "San Francisco",
+            type: "Startup",
+            salary: "$130,000",
+            description: "Work across the stack.",
+            status: "all"
+        }, {
+            id: 8,
+            companyName: "TechForge Industries",
+            position: "Software Engineer",
+            location: "Boston",
+            type: "Full Time",
+            salary: "$115,000",
+            description: "Maintain software systems.",
+            status: "all"
+        }];
+
+        let activeTab = "all";
+
+        function showJobs() {
+            const container = document.getElementById("jobsContainer");
+            const empty = document.getElementById("emptyMessage");
+
+            let filteredJobs;
+
+            if (activeTab === "all") {
+                filteredJobs = jobs;
+            } else {
+                filteredJobs = jobs.filter(job => job.status === activeTab);
+            }
+
+            document.getElementById("jobsCount").innerText =
+                filteredJobs.length + " jobs";
+
+            container.innerHTML = "";
+
+            if (filteredJobs.length === 0) {
+                empty.classList.remove("hidden");
+                return;
+            }
+
+            empty.classList.add("hidden");
+
+            filteredJobs.forEach(job => {
+                const card = `
+      <div class="border rounded-lg p-4">
+        <div class="flex justify-between">
+          <div>
+            <h3 class="font-bold">${job.companyName}</h3>
+            <p class="text-sm text-gray-600">${job.position}</p>
+            <p class="text-sm text-gray-500">
+              ${job.location} • ${job.type} • ${job.salary}
+            </p>
+            <p class="text-sm mt-2">${job.description}</p>
+          </div>
+          <button onclick="removeJob(${job.id})" class="text-red-500">✕</button>
+        </div>
+
+        <div class="mt-3 flex gap-2">
+          <button onclick="markInterview(${job.id})"
+            class="bg-green-100 text-green-700 px-3 py-1 rounded text-sm">
+            Interview
+          </button>
+
+          <button onclick="markRejected(${job.id})"
+            class="bg-red-100 text-red-600 px-3 py-1 rounded text-sm">
+            Rejected
+          </button>
+        </div>
+      </div>
+    `;
+                container.innerHTML += card;
+            });
+        }
+
+        function markInterview(id) {
+            const job = jobs.find(j => j.id === id);
+            job.status = "interview";
+            updateDashboard();
+            showJobs();
+        }
+
+        function markRejected(id) {
+            const job = jobs.find(j => j.id === id);
+            job.status = "rejected";
+            updateDashboard();
+            showJobs();
+        }
+
+        function removeJob(id) {
+            jobs = jobs.filter(job => job.id !== id);
+            updateDashboard();
+            showJobs();
+        }
+
+        function updateDashboard() {
+            document.getElementById("totalJobs").innerText = jobs.length;
+            document.getElementById("interviewJobs").innerText =
+                jobs.filter(j => j.status === "interview").length;
+            document.getElementById("rejectedJobs").innerText =
+                jobs.filter(j => j.status === "rejected").length;
+        }
+
+        document.querySelectorAll(".tabBtn").forEach(button => {
+            button.addEventListener("click", function() {
+                document.querySelectorAll(".tabBtn").forEach(btn => {
+                    btn.classList.remove("bg-blue-600", "text-white");
+                    btn.classList.add("bg-gray-200");
+                });
+
+                this.classList.add("bg-blue-600", "text-white");
+                this.classList.remove("bg-gray-200");
+
+                activeTab = this.dataset.tab;
+                showJobs();
+            });
+        });
+
+        updateDashboard();
+        showJobs();
+    </script>
+
+</body>
+
+</html>
